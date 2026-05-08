@@ -1,0 +1,1224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Verbatim — Write without limits</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;1,400&family=Syne:wght@300;400;500&family=JetBrains+Mono:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --ink: #0f0e0c;
+    --paper: #f5f2eb;
+    --cream: #ede9df;
+    --sage: #4a7c59;
+    --sage-light: #d4e6da;
+    --sage-dark: #2d5238;
+    --amber: #c8853a;
+    --muted: #8a8478;
+    --border: rgba(15,14,12,0.12);
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Syne', sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* Custom cursor */
+  .cursor {
+    width: 8px; height: 8px;
+    background: var(--sage);
+    border-radius: 50%;
+    position: fixed;
+    pointer-events: none;
+    z-index: 9999;
+    transition: transform 0.15s ease, background 0.2s;
+    transform: translate(-50%, -50%);
+  }
+  .cursor-ring {
+    width: 32px; height: 32px;
+    border: 1px solid var(--sage);
+    border-radius: 50%;
+    position: fixed;
+    pointer-events: none;
+    z-index: 9998;
+    transition: transform 0.08s ease, width 0.2s, height 0.2s, opacity 0.2s;
+    transform: translate(-50%, -50%);
+    opacity: 0.5;
+  }
+
+  /* Nav */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1.25rem 3rem;
+    background: rgba(245,242,235,0.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 0.5px solid var(--border);
+  }
+
+  .nav-logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 20px;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  .nav-links {
+    display: flex; gap: 2rem; list-style: none;
+  }
+
+  .nav-links a {
+    font-size: 13px;
+    font-weight: 400;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--ink); }
+
+  .nav-cta {
+    font-size: 13px;
+    font-weight: 500;
+    padding: 0.5rem 1.25rem;
+    background: var(--ink);
+    color: var(--paper);
+    border: none;
+    border-radius: 100px;
+    cursor: none;
+    transition: background 0.2s, transform 0.15s;
+    letter-spacing: 0.02em;
+  }
+  .nav-cta:hover { background: var(--sage-dark); transform: scale(1.03); }
+
+  /* Hero */
+  .hero {
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    padding: 8rem 3rem 4rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-bg-text {
+    position: absolute;
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(80px, 18vw, 240px);
+    font-weight: 400;
+    color: rgba(74,124,89,0.06);
+    pointer-events: none;
+    white-space: nowrap;
+    user-select: none;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    letter-spacing: -0.04em;
+  }
+
+  .hero-eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--sage);
+    margin-bottom: 1.5rem;
+    opacity: 0;
+    animation: fadeUp 0.8s ease 0.2s forwards;
+  }
+
+  .hero-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(42px, 7vw, 88px);
+    font-weight: 400;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    margin-bottom: 1.5rem;
+    max-width: 800px;
+    opacity: 0;
+    animation: fadeUp 0.8s ease 0.4s forwards;
+  }
+
+  .hero-title em {
+    font-style: italic;
+    color: var(--sage);
+  }
+
+  .hero-sub {
+    font-size: clamp(15px, 1.8vw, 18px);
+    color: var(--muted);
+    max-width: 480px;
+    line-height: 1.7;
+    font-weight: 300;
+    margin-bottom: 3rem;
+    opacity: 0;
+    animation: fadeUp 0.8s ease 0.6s forwards;
+  }
+
+  .hero-actions {
+    display: flex; gap: 1rem; align-items: center;
+    opacity: 0;
+    animation: fadeUp 0.8s ease 0.8s forwards;
+  }
+
+  .btn-primary {
+    font-family: 'Syne', sans-serif;
+    font-size: 14px; font-weight: 500;
+    padding: 0.85rem 2rem;
+    background: var(--ink);
+    color: var(--paper);
+    border: none; border-radius: 100px;
+    cursor: none;
+    transition: all 0.2s;
+    letter-spacing: 0.02em;
+  }
+  .btn-primary:hover { background: var(--sage-dark); transform: translateY(-2px); }
+
+  .btn-ghost {
+    font-family: 'Syne', sans-serif;
+    font-size: 14px; font-weight: 400;
+    padding: 0.85rem 2rem;
+    background: transparent;
+    color: var(--muted);
+    border: 0.5px solid var(--border);
+    border-radius: 100px;
+    cursor: none;
+    transition: all 0.2s;
+    letter-spacing: 0.02em;
+  }
+  .btn-ghost:hover { color: var(--ink); border-color: var(--ink); }
+
+  /* Scroll indicator */
+  .scroll-hint {
+    position: absolute; bottom: 2.5rem;
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    opacity: 0;
+    animation: fadeUp 0.8s ease 1.2s forwards;
+  }
+  .scroll-hint span {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; letter-spacing: 0.1em;
+    color: var(--muted); text-transform: uppercase;
+  }
+  .scroll-line {
+    width: 1px; height: 40px;
+    background: linear-gradient(to bottom, var(--muted), transparent);
+    animation: scrollPulse 2s ease-in-out infinite;
+  }
+
+  /* Demo section */
+  .demo-section {
+    padding: 6rem 3rem;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .section-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--sage);
+    margin-bottom: 1rem;
+  }
+
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(28px, 4vw, 44px);
+    font-weight: 400;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    margin-bottom: 1rem;
+  }
+
+  .section-sub {
+    font-size: 15px;
+    color: var(--muted);
+    font-weight: 300;
+    line-height: 1.7;
+    max-width: 500px;
+    margin-bottom: 3rem;
+  }
+
+  /* Live demo editor */
+  .demo-editor-wrap {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+  }
+
+  .editor-panel {
+    background: white;
+    border: 0.5px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+  }
+
+  .editor-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0.85rem 1.25rem;
+    border-bottom: 0.5px solid var(--border);
+    background: var(--cream);
+  }
+
+  .editor-title {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .status-dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--muted);
+  }
+  .status-dot.active { background: var(--sage); box-shadow: 0 0 6px rgba(74,124,89,0.5); }
+
+  .editor-body {
+    padding: 1.5rem;
+    min-height: 200px;
+    font-family: 'Syne', sans-serif;
+    font-size: 15px;
+    line-height: 1.75;
+    color: var(--ink);
+    position: relative;
+  }
+
+  #userInput {
+    width: 100%; min-height: 180px;
+    border: none; outline: none; resize: none;
+    font-family: 'Syne', sans-serif;
+    font-size: 15px; line-height: 1.75;
+    color: var(--ink);
+    background: transparent;
+    cursor: text;
+  }
+
+  #userInput::placeholder { color: rgba(138,132,120,0.6); }
+
+  .corrected-output {
+    min-height: 180px;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  .correction-highlight {
+    background: var(--sage-light);
+    color: var(--sage-dark);
+    border-radius: 3px;
+    padding: 0 2px;
+    position: relative;
+    display: inline-block;
+    animation: highlightPop 0.4s ease forwards;
+  }
+
+  .correction-tooltip {
+    position: absolute;
+    bottom: calc(100% + 6px);
+    left: 50%; transform: translateX(-50%);
+    background: var(--ink);
+    color: var(--paper);
+    font-size: 11px;
+    padding: 4px 8px;
+    border-radius: 6px;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.2s;
+    font-family: 'JetBrains Mono', monospace;
+    z-index: 10;
+  }
+
+  .correction-highlight:hover .correction-tooltip { opacity: 1; }
+
+  /* Correction stats bar */
+  .stats-bar {
+    display: flex; gap: 1.5rem;
+    padding: 1rem 1.25rem;
+    border-top: 0.5px solid var(--border);
+    background: var(--cream);
+  }
+
+  .stat-item {
+    display: flex; align-items: center; gap: 6px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; color: var(--muted);
+  }
+
+  .stat-num {
+    font-size: 14px; font-weight: 400;
+    color: var(--sage);
+  }
+
+  /* Demo presets */
+  .demo-presets {
+    display: flex; gap: 0.75rem; flex-wrap: wrap;
+    margin-bottom: 1.5rem;
+  }
+
+  .preset-btn {
+    font-family: 'Syne', sans-serif;
+    font-size: 12px; font-weight: 400;
+    padding: 0.5rem 1rem;
+    background: var(--cream);
+    color: var(--ink);
+    border: 0.5px solid var(--border);
+    border-radius: 100px;
+    cursor: none;
+    transition: all 0.2s;
+    letter-spacing: 0.02em;
+  }
+  .preset-btn:hover { background: var(--sage-light); border-color: var(--sage); color: var(--sage-dark); }
+  .preset-btn.active { background: var(--sage-light); border-color: var(--sage); color: var(--sage-dark); }
+
+  /* How it works */
+  .how-section {
+    background: var(--ink);
+    color: var(--paper);
+    padding: 6rem 3rem;
+  }
+
+  .how-inner {
+    max-width: 1100px; margin: 0 auto;
+  }
+
+  .how-section .section-label { color: var(--sage); }
+  .how-section .section-title { color: var(--paper); }
+  .how-section .section-sub { color: rgba(245,242,235,0.5); }
+
+  .layers-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+    margin-top: 3rem;
+  }
+
+  .layer-card {
+    border: 0.5px solid rgba(245,242,235,0.12);
+    border-radius: 16px;
+    padding: 2rem;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.3s;
+  }
+  .layer-card:hover { border-color: rgba(74,124,89,0.4); }
+
+  .layer-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 64px;
+    font-weight: 400;
+    color: rgba(245,242,235,0.06);
+    position: absolute;
+    top: -10px; right: 16px;
+    line-height: 1;
+  }
+
+  .layer-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--sage);
+    margin-bottom: 1rem;
+    display: inline-block;
+    background: rgba(74,124,89,0.15);
+    padding: 3px 10px; border-radius: 100px;
+  }
+
+  .layer-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px; font-weight: 400;
+    margin-bottom: 0.75rem;
+    line-height: 1.2;
+  }
+
+  .layer-desc {
+    font-size: 14px;
+    color: rgba(245,242,235,0.55);
+    line-height: 1.7;
+    font-weight: 300;
+  }
+
+  /* Pattern examples */
+  .patterns-section {
+    padding: 6rem 3rem;
+    max-width: 1100px; margin: 0 auto;
+  }
+
+  .patterns-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+    margin-top: 3rem;
+  }
+
+  .pattern-card {
+    background: white;
+    border: 0.5px solid var(--border);
+    border-radius: 12px;
+    padding: 1.25rem 1.5rem;
+    transition: all 0.25s;
+  }
+  .pattern-card:hover { transform: translateY(-3px); box-shadow: 0 12px 32px rgba(15,14,12,0.08); }
+
+  .pattern-type {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--amber);
+    margin-bottom: 0.75rem;
+  }
+
+  .pattern-example {
+    display: flex; align-items: center; gap: 10px;
+    margin-bottom: 0.5rem;
+  }
+
+  .pattern-before {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 16px;
+    color: var(--muted);
+    text-decoration: line-through;
+    text-decoration-color: rgba(200,133,58,0.5);
+  }
+
+  .pattern-arrow {
+    color: var(--sage);
+    font-size: 14px;
+  }
+
+  .pattern-after {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 16px;
+    color: var(--sage-dark);
+    font-weight: 400;
+  }
+
+  .pattern-desc {
+    font-size: 12px;
+    color: var(--muted);
+    font-weight: 300;
+    line-height: 1.5;
+  }
+
+  /* Insight engine */
+  .insight-section {
+    background: var(--cream);
+    padding: 6rem 3rem;
+  }
+
+  .insight-inner {
+    max-width: 1100px; margin: 0 auto;
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 4rem; align-items: center;
+  }
+
+  .heatmap-demo {
+    background: white;
+    border: 0.5px solid var(--border);
+    border-radius: 16px;
+    padding: 1.5rem;
+  }
+
+  .heatmap-header {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 1.25rem;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+
+  .heatmap-live {
+    display: flex; align-items: center; gap: 5px;
+    font-size: 10px; color: var(--sage);
+  }
+
+  .heatmap-dot {
+    width: 6px; height: 6px;
+    background: var(--sage);
+    border-radius: 50%;
+    animation: pulse 2s ease-in-out infinite;
+  }
+
+  .student-row {
+    display: flex; align-items: center; gap: 12px;
+    margin-bottom: 12px;
+  }
+
+  .student-name {
+    font-size: 12px; font-weight: 400;
+    color: var(--ink);
+    width: 80px; flex-shrink: 0;
+  }
+
+  .error-bar-wrap {
+    flex: 1;
+    height: 8px;
+    background: var(--cream);
+    border-radius: 100px;
+    overflow: hidden;
+  }
+
+  .error-bar {
+    height: 100%;
+    border-radius: 100px;
+    transition: width 1s ease;
+  }
+
+  .error-count {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    width: 32px; text-align: right; flex-shrink: 0;
+  }
+
+  .flag-badge {
+    font-size: 10px;
+    padding: 2px 7px;
+    border-radius: 100px;
+    font-family: 'JetBrains Mono', monospace;
+    flex-shrink: 0;
+  }
+
+  .flag-high { background: rgba(200,133,58,0.15); color: var(--amber); }
+  .flag-med { background: rgba(74,124,89,0.12); color: var(--sage-dark); }
+  .flag-low { background: var(--cream); color: var(--muted); }
+
+  /* Pricing / segments */
+  .segments-section {
+    padding: 6rem 3rem;
+    max-width: 1100px; margin: 0 auto;
+  }
+
+  .segments-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.25rem;
+    margin-top: 3rem;
+  }
+
+  .segment-card {
+    border: 0.5px solid var(--border);
+    border-radius: 16px;
+    padding: 2rem 1.75rem;
+    background: white;
+    transition: all 0.25s;
+    position: relative;
+    overflow: hidden;
+  }
+  .segment-card:hover { transform: translateY(-4px); box-shadow: 0 16px 40px rgba(15,14,12,0.08); }
+  .segment-card.featured { border-color: var(--sage); }
+
+  .segment-icon {
+    width: 40px; height: 40px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+    margin-bottom: 1.25rem;
+  }
+
+  .segment-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 20px; font-weight: 400;
+    margin-bottom: 0.5rem;
+  }
+
+  .segment-desc {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.65;
+    font-weight: 300;
+    margin-bottom: 1.5rem;
+  }
+
+  .segment-price {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    color: var(--sage-dark);
+    padding: 0.5rem 1rem;
+    background: var(--sage-light);
+    border-radius: 8px;
+    display: inline-block;
+  }
+
+  /* Footer CTA */
+  .footer-cta {
+    background: var(--ink);
+    padding: 6rem 3rem;
+    text-align: center;
+  }
+
+  .footer-cta-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(32px, 5vw, 56px);
+    font-weight: 400;
+    color: var(--paper);
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    margin-bottom: 1.25rem;
+  }
+
+  .footer-cta-title em { font-style: italic; color: var(--sage); }
+
+  .footer-cta-sub {
+    font-size: 15px;
+    color: rgba(245,242,235,0.45);
+    margin-bottom: 2.5rem;
+    font-weight: 300;
+  }
+
+  .footer-note {
+    margin-top: 4rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    color: rgba(245,242,235,0.2);
+    text-transform: uppercase;
+  }
+
+  /* Animations */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes highlightPop {
+    0% { background: rgba(74,124,89,0.5); }
+    100% { background: var(--sage-light); }
+  }
+
+  @keyframes scrollPulse {
+    0%, 100% { opacity: 0.3; transform: scaleY(1); }
+    50% { opacity: 1; transform: scaleY(1.1); }
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(0.8); }
+  }
+
+  .reveal {
+    opacity: 0; transform: translateY(32px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  /* Processing animation */
+  .processing-dots {
+    display: none;
+    gap: 4px; align-items: center;
+    padding: 0.5rem 0;
+  }
+  .processing-dots.show { display: flex; }
+  .processing-dots span {
+    width: 5px; height: 5px;
+    background: var(--sage);
+    border-radius: 50%;
+    animation: dotBounce 1.2s ease-in-out infinite;
+  }
+  .processing-dots span:nth-child(2) { animation-delay: 0.2s; }
+  .processing-dots span:nth-child(3) { animation-delay: 0.4s; }
+
+  @keyframes dotBounce {
+    0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; }
+    40% { transform: scale(1); opacity: 1; }
+  }
+
+  @media (max-width: 768px) {
+    nav { padding: 1rem 1.5rem; }
+    .nav-links { display: none; }
+    .hero { padding: 7rem 1.5rem 4rem; }
+    .demo-editor-wrap { grid-template-columns: 1fr; }
+    .layers-grid { grid-template-columns: 1fr; }
+    .patterns-grid { grid-template-columns: 1fr 1fr; }
+    .segments-grid { grid-template-columns: 1fr; }
+    .insight-inner { grid-template-columns: 1fr; }
+    .demo-section, .patterns-section, .segments-section { padding: 4rem 1.5rem; }
+    .how-section, .insight-section, .footer-cta { padding: 4rem 1.5rem; }
+    body { cursor: auto; }
+    .cursor, .cursor-ring { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<nav>
+  <a href="#" class="nav-logo">Verbatim</a>
+  <ul class="nav-links">
+    <li><a href="#demo">Try it</a></li>
+    <li><a href="#how">How it works</a></li>
+    <li><a href="#insights">For schools</a></li>
+    <li><a href="#segments">Pricing</a></li>
+  </ul>
+  <button class="nav-cta" onclick="document.getElementById('demo').scrollIntoView({behavior:'smooth'})">Try the demo</button>
+</nav>
+
+<!-- Hero -->
+<section class="hero">
+  <div class="hero-bg-text">Verbatim</div>
+  <div class="hero-eyebrow">Dyslexia-first writing assistant</div>
+  <h1 class="hero-title">Your words,<br><em>exactly as you meant them</em></h1>
+  <p class="hero-sub">Standard autocorrect was built for the average writer. Verbatim was built for the 1 in 7 people it fails every single day.</p>
+  <div class="hero-actions">
+    <button class="btn-primary" onclick="document.getElementById('demo').scrollIntoView({behavior:'smooth'})">See it in action</button>
+    <button class="btn-ghost" onclick="document.getElementById('how').scrollIntoView({behavior:'smooth'})">How it works</button>
+  </div>
+  <div class="scroll-hint">
+    <div class="scroll-line"></div>
+    <span>Scroll</span>
+  </div>
+</section>
+
+<!-- Live Demo -->
+<section class="demo-section" id="demo">
+  <div class="reveal">
+    <div class="section-label">Live demo</div>
+    <h2 class="section-title">Type how you think.<br>We handle the rest.</h2>
+    <p class="section-sub">Type anything below — including dyslexic spelling patterns — and watch Verbatim correct in real time. Hover over highlighted words to see what was changed and why.</p>
+  </div>
+
+  <div class="reveal" style="transition-delay: 0.1s;">
+    <div style="margin-bottom: 1rem;">
+      <div style="font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin-bottom: 0.75rem;">Try a preset</div>
+      <div class="demo-presets">
+        <button class="preset-btn" onclick="loadPreset(0)">Phonetic swap</button>
+        <button class="preset-btn" onclick="loadPreset(1)">Letter reversal</button>
+        <button class="preset-btn" onclick="loadPreset(2)">Transposition</button>
+        <button class="preset-btn" onclick="loadPreset(3)">Context disambiguation</button>
+        <button class="preset-btn" onclick="loadPreset(4)">Mixed patterns</button>
+      </div>
+    </div>
+
+    <div class="demo-editor-wrap">
+      <div class="editor-panel">
+        <div class="editor-header">
+          <span class="editor-title">Your input</span>
+          <div class="status-dot active"></div>
+        </div>
+        <div class="editor-body">
+          <textarea id="userInput" placeholder="Start typing... try 'I wnet to the stor to by som bred' or click a preset above" oninput="handleInput(this.value)"></textarea>
+        </div>
+        <div class="stats-bar">
+          <div class="stat-item"><span class="stat-num" id="wordCount">0</span> words</div>
+          <div class="stat-item"><span class="stat-num" id="errorCount">0</span> patterns detected</div>
+        </div>
+      </div>
+
+      <div class="editor-panel">
+        <div class="editor-header">
+          <span class="editor-title">Verbatim output</span>
+          <div class="status-dot" id="outputDot"></div>
+        </div>
+        <div class="editor-body">
+          <div class="processing-dots" id="processingDots">
+            <span></span><span></span><span></span>
+          </div>
+          <div class="corrected-output" id="correctedOutput" style="color: var(--muted); font-style: italic; font-size: 14px;">Corrections will appear here...</div>
+        </div>
+        <div class="stats-bar">
+          <div class="stat-item"><span class="stat-num" id="correctionCount">0</span> corrections made</div>
+          <div class="stat-item" id="layerIndicator" style="display:none"><span style="background: var(--sage-light); color: var(--sage-dark); padding: 2px 8px; border-radius: 100px; font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.06em;">AI layer active</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- How it works -->
+<section class="how-section" id="how">
+  <div class="how-inner">
+    <div class="reveal">
+      <div class="section-label">Under the hood</div>
+      <h2 class="section-title" style="color: var(--paper);">A two-layer engine<br>built differently</h2>
+      <p class="section-sub">Most tools correct spelling. Verbatim corrects <em style="font-style: italic; color: rgba(245,242,235,0.8);">thinking</em> — understanding the patterns behind dyslexic writing, not just the surface errors.</p>
+    </div>
+    <div class="layers-grid reveal" style="transition-delay: 0.15s;">
+      <div class="layer-card">
+        <div class="layer-num">1</div>
+        <div class="layer-tag">Pattern layer</div>
+        <div class="layer-title">Rule-based recognition</div>
+        <div class="layer-desc">Runs locally on device. Identifies known dyslexia error patterns — phonological swaps (fone → phone), letter reversals (b/d, p/q), transpositions (freind → friend) — instantly and without network latency.</div>
+      </div>
+      <div class="layer-card">
+        <div class="layer-num">2</div>
+        <div class="layer-tag">Context layer</div>
+        <div class="layer-title">AI intent verification</div>
+        <div class="layer-desc">When pattern matching is ambiguous, a context-aware LLM reads the full sentence to verify intent. Distinguishes "was" from "saw", "on" from "no", "their" from "there" — using meaning, not just proximity.</div>
+      </div>
+      <div class="layer-card">
+        <div class="layer-num">3</div>
+        <div class="layer-tag">Learning layer</div>
+        <div class="layer-title">Personal pattern mapping</div>
+        <div class="layer-desc">Every correction is logged to a personal profile. Over time, Verbatim learns your specific error patterns — because dyslexia affects everyone differently — and pre-empts them before they appear.</div>
+      </div>
+      <div class="layer-card">
+        <div class="layer-num">4</div>
+        <div class="layer-tag">Insight layer</div>
+        <div class="layer-title">Early detection signals</div>
+        <div class="layer-desc">For institutions, aggregated anonymised pattern data creates a classroom heat map — flagging students who may need formal dyslexia assessment, without invasive or expensive testing.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Error patterns -->
+<section class="patterns-section">
+  <div class="reveal">
+    <div class="section-label">What Verbatim catches</div>
+    <h2 class="section-title">The patterns standard<br>autocorrect misses entirely</h2>
+    <p class="section-sub">These aren't typos. They're systematic, predictable patterns that Verbatim is specifically trained to recognise.</p>
+  </div>
+  <div class="patterns-grid reveal" style="transition-delay: 0.1s;">
+    <div class="pattern-card">
+      <div class="pattern-type">Phonetic swap</div>
+      <div class="pattern-example">
+        <span class="pattern-before">fone</span>
+        <span class="pattern-arrow">→</span>
+        <span class="pattern-after">phone</span>
+      </div>
+      <div class="pattern-desc">Writing words as they sound, substituting letter combinations with phonetic equivalents.</div>
+    </div>
+    <div class="pattern-card">
+      <div class="pattern-type">Letter reversal</div>
+      <div class="pattern-example">
+        <span class="pattern-before">doy</span>
+        <span class="pattern-arrow">→</span>
+        <span class="pattern-after">boy</span>
+      </div>
+      <div class="pattern-desc">Visually similar letters swapped — most commonly b/d, p/q, and n/u.</div>
+    </div>
+    <div class="pattern-card">
+      <div class="pattern-type">Transposition</div>
+      <div class="pattern-example">
+        <span class="pattern-before">freind</span>
+        <span class="pattern-arrow">→</span>
+        <span class="pattern-after">friend</span>
+      </div>
+      <div class="pattern-desc">Letters in the correct sequence but in the wrong order within a word.</div>
+    </div>
+    <div class="pattern-card">
+      <div class="pattern-type">Phonetic substitution</div>
+      <div class="pattern-example">
+        <span class="pattern-before">ailand</span>
+        <span class="pattern-arrow">→</span>
+        <span class="pattern-after">island</span>
+      </div>
+      <div class="pattern-desc">Silent letters and irregular spellings replaced with phonetically accurate alternatives.</div>
+    </div>
+    <div class="pattern-card">
+      <div class="pattern-type">Context reversal</div>
+      <div class="pattern-example">
+        <span class="pattern-before">I saw going</span>
+        <span class="pattern-arrow">→</span>
+        <span class="pattern-after">I was going</span>
+      </div>
+      <div class="pattern-desc">Words that are valid but contextually wrong — caught only by reading the full sentence.</div>
+    </div>
+    <div class="pattern-card">
+      <div class="pattern-type">Omission</div>
+      <div class="pattern-example">
+        <span class="pattern-before">becaus</span>
+        <span class="pattern-arrow">→</span>
+        <span class="pattern-after">because</span>
+      </div>
+      <div class="pattern-desc">Partial words where the ending trails off — common under cognitive load.</div>
+    </div>
+  </div>
+</section>
+
+<!-- Insight engine -->
+<section class="insight-section" id="insights">
+  <div class="insight-inner">
+    <div class="reveal">
+      <div class="section-label">For schools</div>
+      <h2 class="section-title">See the classroom<br>differently</h2>
+      <p class="section-sub" style="max-width: 400px;">The insights engine turns daily writing data into an early detection system — flagging students who may need assessment before they fall behind.</p>
+      <div style="margin-top: 1.5rem; font-size: 13px; color: var(--muted); line-height: 1.7; max-width: 400px; font-weight: 300;">All data is anonymised, aggregated, and never shared outside the institution. The tool surfaces patterns — the assessment is still done by qualified professionals.</div>
+    </div>
+    <div class="reveal" style="transition-delay: 0.15s;">
+      <div class="heatmap-demo">
+        <div class="heatmap-header">
+          <span>Class 9B — Literacy patterns</span>
+          <span class="heatmap-live"><span class="heatmap-dot"></span>Live</span>
+        </div>
+        <div id="heatmapRows"></div>
+      </div>
+      <div style="margin-top: 1rem; font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.08em; color: var(--muted); text-transform: uppercase; display: flex; gap: 1.5rem;">
+        <span style="display: flex; align-items: center; gap: 5px;"><span style="width: 8px; height: 8px; border-radius: 50%; background: var(--amber); display: inline-block;"></span>Flag for assessment</span>
+        <span style="display: flex; align-items: center; gap: 5px;"><span style="width: 8px; height: 8px; border-radius: 50%; background: var(--sage); display: inline-block;"></span>Monitoring</span>
+        <span style="display: flex; align-items: center; gap: 5px;"><span style="width: 8px; height: 8px; border-radius: 50%; background: var(--muted); display: inline-block;"></span>Within range</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Segments -->
+<section class="segments-section" id="segments">
+  <div class="reveal">
+    <div class="section-label">Who it's for</div>
+    <h2 class="section-title">Three ways<br>Verbatim works for you</h2>
+  </div>
+  <div class="segments-grid reveal" style="transition-delay: 0.1s;">
+    <div class="segment-card">
+      <div class="segment-icon" style="background: var(--sage-light);">✦</div>
+      <div class="segment-name">Personal</div>
+      <div class="segment-desc">For individuals who want frictionless writing across every app — texting, email, social media, documents. Silent. Invisible. Always on.</div>
+      <div class="segment-price">Freemium — from $7/mo</div>
+    </div>
+    <div class="segment-card featured">
+      <div style="position: absolute; top: -1px; left: 50%; transform: translateX(-50%); background: var(--sage); color: white; font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.1em; padding: 4px 14px; border-radius: 0 0 8px 8px; text-transform: uppercase;">Most popular</div>
+      <div class="segment-icon" style="background: var(--sage-light); margin-top: 0.75rem;">◈</div>
+      <div class="segment-name">Education</div>
+      <div class="segment-desc">School-wide licences covering the correction engine and insights dashboard. Built for SENCOs. Fits within existing learning support budgets.</div>
+      <div class="segment-price">Contact us for pricing</div>
+    </div>
+    <div class="segment-card">
+      <div class="segment-icon" style="background: rgba(200,133,58,0.12);">◇</div>
+      <div class="segment-name">Enterprise</div>
+      <div class="segment-desc">Meets reasonable accommodation standards under disability legislation. Deployed across teams via existing HR and DEI frameworks.</div>
+      <div class="segment-price">From $15/seat/month</div>
+    </div>
+  </div>
+</section>
+
+<!-- Footer CTA -->
+<section class="footer-cta">
+  <div class="reveal">
+    <div class="footer-cta-title">Writing shouldn't be a<br><em>tax on thinking</em></div>
+    <p class="footer-cta-sub">Join the schools and organisations getting early access.</p>
+    <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
+      <button class="btn-primary" style="background: var(--sage); font-size: 15px; padding: 1rem 2.5rem;">Request early access</button>
+      <button class="btn-ghost" style="border-color: rgba(245,242,235,0.2); color: rgba(245,242,235,0.5); font-size: 15px; padding: 1rem 2.5rem;">For schools — book a demo</button>
+    </div>
+  </div>
+  <div class="footer-note">© 2025 Verbatim — Prototype only. Not a finished product.</div>
+</section>
+
+<script>
+// Cursor
+const cursor = document.getElementById('cursor');
+const ring = document.getElementById('cursorRing');
+let mx = 0, my = 0, rx = 0, ry = 0;
+document.addEventListener('mousemove', e => {
+  mx = e.clientX; my = e.clientY;
+  cursor.style.left = mx + 'px'; cursor.style.top = my + 'px';
+});
+function animateRing() {
+  rx += (mx - rx) * 0.12; ry += (my - ry) * 0.12;
+  ring.style.left = rx + 'px'; ring.style.top = ry + 'px';
+  requestAnimationFrame(animateRing);
+}
+animateRing();
+document.querySelectorAll('button, a').forEach(el => {
+  el.addEventListener('mouseenter', () => { cursor.style.transform = 'translate(-50%,-50%) scale(2.5)'; ring.style.opacity = '0'; });
+  el.addEventListener('mouseleave', () => { cursor.style.transform = 'translate(-50%,-50%) scale(1)'; ring.style.opacity = '0.5'; });
+});
+
+// Scroll reveal
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.1 });
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+// Dyslexia correction engine
+const corrections = [
+  { pattern: /\bfone\b/gi, replacement: 'phone', type: 'phonetic' },
+  { pattern: /\bfoto\b/gi, replacement: 'photo', type: 'phonetic' },
+  { pattern: /\bailand\b/gi, replacement: 'island', type: 'phonetic' },
+  { pattern: /\bwoz\b/gi, replacement: 'was', type: 'phonetic' },
+  { pattern: /\bwud\b/gi, replacement: 'would', type: 'phonetic' },
+  { pattern: /\bcud\b/gi, replacement: 'could', type: 'phonetic' },
+  { pattern: /\bshud\b/gi, replacement: 'should', type: 'phonetic' },
+  { pattern: /\bnite\b/gi, replacement: 'night', type: 'phonetic' },
+  { pattern: /\blite\b/gi, replacement: 'light', type: 'phonetic' },
+  { pattern: /\brite\b/gi, replacement: 'right', type: 'phonetic' },
+  { pattern: /\bwite\b/gi, replacement: 'write', type: 'phonetic' },
+  { pattern: /\bfreind\b/gi, replacement: 'friend', type: 'transposition' },
+  { pattern: /\brecieve\b/gi, replacement: 'receive', type: 'transposition' },
+  { pattern: /\brecieved\b/gi, replacement: 'received', type: 'transposition' },
+  { pattern: /\brecieving\b/gi, replacement: 'receiving', type: 'transposition' },
+  { pattern: /\bbelive\b/gi, replacement: 'believe', type: 'transposition' },
+  { pattern: /\bwierd\b/gi, replacement: 'weird', type: 'transposition' },
+  { pattern: /\bthier\b/gi, replacement: 'their', type: 'transposition' },
+  { pattern: /\bwnet\b/gi, replacement: 'went', type: 'transposition' },
+  { pattern: /\bwnet\b/gi, replacement: 'went', type: 'transposition' },
+  { pattern: /\bdna\b/g, replacement: 'and', type: 'reversal' },
+  { pattern: /\bdoy\b/gi, replacement: 'boy', type: 'reversal' },
+  { pattern: /\bdag\b/gi, replacement: 'bag', type: 'reversal' },
+  { pattern: /\bdig\b/gi, replacement: 'big', type: 'reversal' },
+  { pattern: /\bdon't\b/gi, replacement: "don't", type: 'standard' },
+  { pattern: /\bpaly\b/gi, replacement: 'play', type: 'transposition' },
+  { pattern: /\bsiad\b/gi, replacement: 'said', type: 'transposition' },
+  { pattern: /\bI saw going\b/gi, replacement: 'I was going', type: 'context' },
+  { pattern: /\bsaw able\b/gi, replacement: 'was able', type: 'context' },
+  { pattern: /\bon the table\b/gi, replacement: 'on the table', type: 'standard' },
+  { pattern: /\bno the\b/gi, replacement: 'on the', type: 'context' },
+  { pattern: /\bstor\b/gi, replacement: 'store', type: 'omission' },
+  { pattern: /\bbred\b/gi, replacement: 'bread', type: 'phonetic' },
+  { pattern: /\bsom\b/gi, replacement: 'some', type: 'omission' },
+  { pattern: /\bby\b(?= som| bred| milk| food| it)/gi, replacement: 'buy', type: 'context' },
+  { pattern: /\bwnet\b/gi, replacement: 'went', type: 'transposition' },
+  { pattern: /\bteh\b/gi, replacement: 'the', type: 'transposition' },
+  { pattern: /\badn\b/gi, replacement: 'and', type: 'transposition' },
+  { pattern: /\bthsi\b/gi, replacement: 'this', type: 'transposition' },
+  { pattern: /\bhte\b/gi, replacement: 'the', type: 'transposition' },
+  { pattern: /\bbeacuse\b/gi, replacement: 'because', type: 'transposition' },
+  { pattern: /\bbecaus\b/gi, replacement: 'because', type: 'omission' },
+  { pattern: /\bpoeple\b/gi, replacement: 'people', type: 'transposition' },
+  { pattern: /\bpeolpe\b/gi, replacement: 'people', type: 'transposition' },
+  { pattern: /\bschol\b/gi, replacement: 'school', type: 'omission' },
+  { pattern: /\bteahcer\b/gi, replacement: 'teacher', type: 'transposition' },
+  { pattern: /\bstduent\b/gi, replacement: 'student', type: 'transposition' },
+  { pattern: /\btonite\b/gi, replacement: 'tonight', type: 'phonetic' },
+  { pattern: /\bscool\b/gi, replacement: 'school', type: 'omission' },
+  { pattern: /\bskool\b/gi, replacement: 'school', type: 'phonetic' },
+];
+
+const presets = [
+  { text: "I need to fone my mum tonite about the foto she sent me.", label: "Phonetic swap" },
+  { text: "The doy was playing with a dag in the park after scool.", label: "Letter reversal" },
+  { text: "I had a freind who recieved a wierd gift from thier aunt.", label: "Transposition" },
+  { text: "Yesterday I saw going to teh stor when I saw no the road.", label: "Context disambiguation" },
+  { text: "I wnet to by som bred and a fone charger becaus I needed both.", label: "Mixed patterns" }
+];
+
+let debounceTimer;
+let correctionsMade = 0;
+let contextUsed = false;
+
+function handleInput(val) {
+  const words = val.trim().split(/\s+/).filter(w => w.length > 0);
+  document.getElementById('wordCount').textContent = words.length;
+  clearTimeout(debounceTimer);
+  const dots = document.getElementById('processingDots');
+  const outDot = document.getElementById('outputDot');
+  if (val.trim().length > 0) {
+    dots.classList.add('show');
+    document.getElementById('correctedOutput').style.display = 'none';
+    outDot.classList.remove('active');
+  }
+  debounceTimer = setTimeout(() => {
+    dots.classList.remove('show');
+    document.getElementById('correctedOutput').style.display = 'block';
+    processText(val);
+    outDot.classList.add('active');
+  }, 600);
+}
+
+function escapeHtml(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function makeHighlight(orig, fixed, type) {
+  const labels = { phonetic:'phonetic swap', transposition:'transposition', reversal:'letter reversal', context:'context — AI layer', omission:'word omission', standard:'correction' };
+  const span = document.createElement('span');
+  span.className = 'correction-highlight';
+  span.textContent = fixed;
+  const tip = document.createElement('span');
+  tip.className = 'correction-tooltip';
+  tip.textContent = orig + ' → ' + fixed + ' (' + (labels[type] || type) + ')';
+  span.appendChild(tip);
+  return span;
+}
+
+function processText(text) {
+  const out = document.getElementById('correctedOutput');
+  if (!text.trim()) {
+    out.innerHTML = '<span style="color:var(--muted);font-style:italic;font-size:14px;">Corrections will appear here...</span>';
+    document.getElementById('correctionCount').textContent = '0';
+    document.getElementById('errorCount').textContent = '0';
+    document.getElementById('layerIndicator').style.display = 'none';
+    return;
+  }
+
+  // Build segments array: each item is {text:string} or {node:Element}
+  let segments = [{ text: text }];
+  let count = 0;
+  let hasContext = false;
+
+  corrections.forEach(c => {
+    const next = [];
+    segments.forEach(seg => {
+      if (seg.node) { next.push(seg); return; }
+      let lastIndex = 0;
+      const re = new RegExp(c.pattern.source, c.pattern.flags.replace('g','') + 'g');
+      let m;
+      while ((m = re.exec(seg.text)) !== null) {
+        if (m.index > lastIndex) next.push({ text: seg.text.slice(lastIndex, m.index) });
+        count++;
+        if (c.type === 'context') hasContext = true;
+        next.push({ node: makeHighlight(m[0], c.replacement, c.type) });
+        lastIndex = m.index + m[0].length;
+        if (m[0].length === 0) { re.lastIndex++; }
+      }
+      if (lastIndex < seg.text.length) next.push({ text: seg.text.slice(lastIndex) });
+      if (lastIndex === 0 && !next.length) next.push(seg);
+    });
+    segments = next;
+  });
+
+  out.innerHTML = '';
+  segments.forEach(seg => {
+    if (seg.node) out.appendChild(seg.node);
+    else if (seg.text) out.appendChild(document.createTextNode(seg.text));
+  });
+
+  document.getElementById('correctionCount').textContent = count;
+  document.getElementById('errorCount').textContent = count;
+  document.getElementById('layerIndicator').style.display = hasContext ? 'flex' : 'none';
+}
+
+function loadPreset(idx) {
+  const p = presets[idx];
+  const ta = document.getElementById('userInput');
+  ta.value = p.text;
+  document.querySelectorAll('.preset-btn').forEach((b, i) => b.classList.toggle('active', i === idx));
+  handleInput(p.text);
+}
+
+// Heatmap
+const students = [
+  { name: 'Jamie T.', errors: 87, flag: 'high' },
+  { name: 'Aroha M.', errors: 72, flag: 'high' },
+  { name: 'Sam K.', errors: 54, flag: 'med' },
+  { name: 'Lily P.', errors: 48, flag: 'med' },
+  { name: 'Wiremu H.', errors: 31, flag: 'med' },
+  { name: 'Chloe B.', errors: 18, flag: 'low' },
+  { name: 'Noah R.', errors: 12, flag: 'low' },
+  { name: 'Priya S.', errors: 8, flag: 'low' },
+];
+
+const flagColors = { high: '#c8853a', med: '#4a7c59', low: '#8a8478' };
+const flagLabels = { high: 'Flag', med: 'Monitor', low: 'OK' };
+const flagClasses = { high: 'flag-high', med: 'flag-med', low: 'flag-low' };
+
+const container = document.getElementById('heatmapRows');
+students.forEach(s => {
+  const pct = Math.round((s.errors / 100) * 100);
+  container.innerHTML += `
+    <div class="student-row">
+      <span class="student-name">${s.name}</span>
+      <div class="error-bar-wrap">
+        <div class="error-bar" style="width: ${pct}%; background: ${flagColors[s.flag]};"></div>
+      </div>
+      <span class="error-count">${s.errors}</span>
+      <span class="flag-badge ${flagClasses[s.flag]}">${flagLabels[s.flag]}</span>
+    </div>`;
+});
+</script>
+</body>
+</html>
